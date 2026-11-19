@@ -1,0 +1,5 @@
+# 统一换行符，避免 Windows 上 CRLF 污染 diff
+* text=auto eol=lf
+
+*.png binary
+*.pcapng binary

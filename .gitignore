@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+
+# 测试与缓存
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 断点续传的中间文件（下载产物，不进仓库）
+*.part
+*.part.json
+
+# 运行时产物
+shared/*
+!shared/.gitkeep
+*.log
+
+# 编辑器
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

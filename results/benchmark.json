@@ -1,0 +1,114 @@
+{
+  "a": [
+    {
+      "loss": 0.0,
+      "mode": "gobackn",
+      "duration": 0.42,
+      "bytes_retransmitted": 0,
+      "retransmit_ratio": 0.0,
+      "timeouts": 0,
+      "fast_retransmits": 0,
+      "complete": true
+    },
+    {
+      "loss": 0.0,
+      "mode": "selective",
+      "duration": 0.42,
+      "bytes_retransmitted": 0,
+      "retransmit_ratio": 0.0,
+      "timeouts": 0,
+      "fast_retransmits": 0,
+      "complete": true
+    },
+    {
+      "loss": 0.02,
+      "mode": "gobackn",
+      "duration": 1.2,
+      "bytes_retransmitted": 15018,
+      "retransmit_ratio": 0.0286,
+      "timeouts": 1,
+      "fast_retransmits": 8,
+      "complete": true
+    },
+    {
+      "loss": 0.02,
+      "mode": "selective",
+      "duration": 1.21,
+      "bytes_retransmitted": 9216,
+      "retransmit_ratio": 0.0176,
+      "timeouts": 1,
+      "fast_retransmits": 7,
+      "complete": true
+    },
+    {
+      "loss": 0.05,
+      "mode": "gobackn",
+      "duration": 2.64,
+      "bytes_retransmitted": 61098,
+      "retransmit_ratio": 0.1165,
+      "timeouts": 7,
+      "fast_retransmits": 23,
+      "complete": true
+    },
+    {
+      "loss": 0.05,
+      "mode": "selective",
+      "duration": 2.4783,
+      "bytes_retransmitted": 33109,
+      "retransmit_ratio": 0.0631,
+      "timeouts": 9,
+      "fast_retransmits": 17,
+      "complete": true
+    },
+    {
+      "loss": 0.1,
+      "mode": "gobackn",
+      "duration": 4.2383,
+      "bytes_retransmitted": 134485,
+      "retransmit_ratio": 0.2565,
+      "timeouts": 24,
+      "fast_retransmits": 28,
+      "complete": true
+    },
+    {
+      "loss": 0.1,
+      "mode": "selective",
+      "duration": 9.8367,
+      "bytes_retransmitted": 74752,
+      "retransmit_ratio": 0.1426,
+      "timeouts": 31,
+      "fast_retransmits": 26,
+      "complete": true
+    }
+  ],
+  "b": [
+    {
+      "variant": "fixed(8)",
+      "loss": 0.05,
+      "duration": 1.9267,
+      "throughput_bps": 2176974.4,
+      "bytes_retransmitted": 41642,
+      "retransmit_ratio": 0.0794,
+      "final_cwnd": 8.0,
+      "complete": true
+    },
+    {
+      "variant": "aimd",
+      "loss": 0.05,
+      "duration": 2.4783,
+      "throughput_bps": 1692389.0,
+      "bytes_retransmitted": 33109,
+      "retransmit_ratio": 0.0631,
+      "final_cwnd": 7.49,
+      "complete": true
+    }
+  ],
+  "c": {
+    "payload": 1048576,
+    "tcp_seconds": 0.0004,
+    "rudp_seconds": 0.0299,
+    "tcp_mbps": 20321.24,
+    "rudp_mbps": 280.71,
+    "rudp_overhead": 72.39
+  }
+}

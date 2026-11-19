@@ -1,0 +1,61 @@
+# GitHub Actions：编译 + 单元测试 + 一键自检
+#
+# 本文件放在 ci/ 而不是 .github/workflows/ 里，是因为创建仓库时使用的
+# gh 令牌没有 workflow 权限，push 会被拒绝：
+#   refusing to allow an OAuth App to create or update workflow
+#                    '.github/workflows/ci.yml' without 'workflow' scope
+#
+# 启用方法（二选一）：
+# 1) 命令行（推荐）
+#      gh auth refresh -s workflow
+#      git mv ci/github-actions-ci.yml .github/workflows/ci.yml
+#      git commit -m "ci: 启用 GitHub Actions 工作流" && git push
+# 2) 网页
+#      在 GitHub 仓库页面新建文件 .github/workflows/ci.yml，把本文件内容粘进去。
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: 安装依赖
+        run: python -m pip install --upgrade pip && python -m pip install -r scripts/requirements.txt
+
+      - name: 编译检查
+        run: python -m compileall -q rudp apps scripts tests
+
+      - name: 一键自检（含单元测试与仿真冒烟）
+        run: python -m scripts.run_checks
+
+      - name: 基准实验（小包，仅验证可跑通）
+        run: python -m apps.bench --only a --payload 65536
+
+      - name: 弱网端到端（udp 回环）
+        run: python -m scripts.e2e_lossy --losses 0 0.05 --size 131072
+
+      - name: 上传基准产物
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-py${{ matrix.python-version }}
+          path: results/
+          if-no-files-found: warn
