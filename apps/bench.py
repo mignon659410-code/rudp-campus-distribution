@@ -90,6 +90,14 @@ def experiment_a(
     return rows
 
 
+def _downsample(points: list, limit: int = 400) -> list:
+    """把 cwnd 采样点等间隔抽稀，便于写进 JSON 后画图。"""
+    if len(points) <= limit:
+        return points
+    step = len(points) / limit
+    return [points[int(i * step)] for i in range(limit)]
+
+
 def experiment_b(
     payload: int = 512 * 1024,
     loss: float = 0.05,
@@ -113,6 +121,8 @@ def experiment_b(
                 "retransmit_ratio": round(mean(r["retransmit_ratio"] for r in runs), 4),
                 "final_cwnd": round(mean(r["final_cwnd"] for r in runs), 2),
                 "complete": all(r["complete"] for r in runs),
+                # 只保留第一个种子的轨迹，够画一条曲线，也避免 JSON 膨胀
+                "cwnd_trace": _downsample(runs[0].get("cwnd_trace", [])),
             }
         )
     return rows
@@ -267,7 +277,16 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     which = {item.strip().lower() for item in args.only.split(",") if item.strip()}
+    out_dir = Path(args.out)
+    json_path = out_dir / "benchmark.json"
+
+    # 先读入已有结果，只覆盖本次跑的实验段
     report: dict = {}
+    if json_path.exists():
+        try:
+            report = json.loads(json_path.read_text("utf-8"))
+        except (json.JSONDecodeError, OSError):
+            report = {}
 
     if "a" in which:
         print("[bench] 实验 A：回退N vs 选择重传 …", flush=True)
@@ -279,9 +298,8 @@ def main(argv: list[str] | None = None) -> int:
         print("[bench] 实验 C：回环 RUDP vs TCP …", flush=True)
         report["c"] = experiment_c(max(args.payload, 1 << 20))
 
-    out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "benchmark.json").write_text(
+    json_path.write_text(
         json.dumps(report, ensure_ascii=False, indent=2), "utf-8"
     )
     markdown = render_markdown(report)

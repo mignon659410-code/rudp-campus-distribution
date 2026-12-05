@@ -49,6 +49,9 @@ python -m scripts.make_demo_file --size 8388608 --name big.bin --dir shared
 python -m apps.server --shared shared --port 9000      # 终端 A
 python -m apps.client --host 127.0.0.1 --port 9000 --list
 python -m apps.client --host 127.0.0.1 --port 9000 --get big.bin --out downloads
+
+# 5) 重绘报告图表（Pillow 手绘，不需要 matplotlib）
+python -m scripts.make_figures
 ```
 
 中断第 4 步的下载再重跑同一条命令，会从 `.part` 的断点继续 —— 日志里能看到 `RESUME`。
@@ -120,6 +123,7 @@ rudp-campus-distribution/
 ├── scripts/
 │   ├── e2e_lossy.py       #   弱网端到端验证（输出 Markdown 表）
 │   ├── run_checks.py      #   一键自检，CI 也用它
+│   ├── make_figures.py    #   用 Pillow 手绘报告图表
 │   └── make_demo_file.py  #   造随机大文件
 ├── tests/                 # 74 个用例，覆盖编解码/窗口/拥塞/仿真/端到端
 ├── docs/                  # 00–08 实验全过程文档（见下）

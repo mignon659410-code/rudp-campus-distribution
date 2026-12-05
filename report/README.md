@@ -15,11 +15,15 @@ report/
 
 | 文件名 | 内容 | 来源 |
 | --- | --- | --- |
-| `images/03-1-header-hex.png` | 16 字节头在 Wireshark 里的十六进制视图 | 实验 E 抓包 |
-| `images/03-2-state-machine.png` | 连接状态机 | 手绘 / mermaid 导出 |
-| `images/05-1-cwnd-curve.png` | AIMD 的 cwnd 随时间变化 | `results/benchmark.json` 的 `cwnd_trace` 绘制 |
-| `images/05-2-retx-compare.png` | 两种重传策略的重传率柱状图 | `results/benchmark.md` 表 A |
-| `images/05-3-e2e-table.png` | 弱网端到端统计 | `scripts/e2e_lossy.py` 输出 |
+| `images/02-1-packet-format.png` | 16 字节头逐字段图 | `python -m scripts.make_figures` 生成 |
+| `images/05-1-cwnd-curve.png` | AIMD 与固定窗口的 cwnd 轨迹 | 同上，数据取 `results/benchmark.json` 的 `cwnd_trace` |
+| `images/05-2-retransmit-ratio.png` | 回退 N vs 选择重传：重传比例与耗时 | 同上，数据取实验 A |
+| `images/05-3-fixed-vs-aimd.png` | 固定窗口 vs AIMD 的吞吐对比 | 同上，数据取实验 B |
+| `images/05-4-e2e-lossy.png` | 真实 socket 弱网端到端耗时 | `scripts/e2e_lossy.py` 的输出（脚本内 `E2E` 常量，与 docs/07 表 2 同源） |
+| `images/05-5-tcp-vs-rudp.png` | 回环 socket 上 RUDP 与 TCP 的吞吐 | 同上，数据取实验 C |
+| `images/03-1-header-hex.png` | 16 字节头在 Wireshark 里的十六进制视图 | **待补**：实验 E 真抓包后自己截 |
+
+前六张图由 `python -m scripts.make_figures` 一键重绘（Pillow 手绘，不依赖 matplotlib），数据变了重跑一次即可，不要手工改图。
 
 ## 证据命名约定
 
