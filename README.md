@@ -176,11 +176,11 @@ rudp-campus-distribution/
 
 ## 分工
 
-| 成员 | 模块 | 主要文件 |
-| --- | --- | --- |
-| [姓名] | 传输层 | `rudp/packet.py`、`rudp/sender.py`、`rudp/receiver.py` |
-| [姓名] | 拥塞与仿真 | `rudp/congestion.py`、`rudp/link.py`、`apps/bench.py` |
-| [姓名] | 应用层与验证 | `apps/server.py`、`apps/client.py`、`scripts/e2e_lossy.py` |
+| 成员 | 角色 | 模块 | 主要文件 |
+| --- | --- | --- | --- |
+| 刘子杨 | 组长 | 传输层 | `rudp/packet.py`、`rudp/sender.py`、`rudp/receiver.py` |
+| 纪景瑞 | 组员 | 拥塞与仿真 | `rudp/congestion.py`、`rudp/link.py`、`apps/bench.py` |
+| 黎博文 | 组员 | 应用层与验证 | `apps/server.py`、`apps/client.py`、`scripts/e2e_lossy.py` |
 
 ## 许可证
 
