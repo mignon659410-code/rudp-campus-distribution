@@ -195,210 +195,236 @@ def s01_cover(prs):
     slide = new_slide(prs)
     rect(slide, 0, 0, W, H, fill=DARK)
     rect(slide, 0, 0, 0.22, H, fill=ACCENT)
-    text(slide, 1.1, 1.05, 11.0, 0.4, "计算机网络实验 · 课程设计汇报", size=14, color=RGBColor(0x8F, 0xB4, 0xDC), bold=True)
-    text(slide, 1.1, 1.6, 11.2, 1.4, "基于 UDP 的自定义可靠传输协议", size=40, color=WHITE, bold=True, spacing=1.1)
-    text(slide, 1.1, 2.55, 11.2, 0.9, "与校园机房大文件分发系统", size=40, color=WHITE, bold=True, spacing=1.1)
-    rect(slide, 1.1, 3.75, 3.2, 0.05, fill=ACCENT)
-    text(slide, 1.1, 4.0, 10.6, 0.9,
-         "自己实现传输层：序号 / SACK / RTO 自适应 / 滑动窗口 / AIMD，\n"
-         "再用真实 socket、弱网中继与 pcapng 抓包验证它到底行不行。",
+    text(slide, 1.1, 1.0, 11.0, 0.4, "计算机网络实验 · 课程设计汇报", size=14, color=RGBColor(0x8F, 0xB4, 0xDC), bold=True)
+    text(slide, 1.1, 1.55, 11.2, 1.4, "基于 UDP 的自定义可靠传输协议", size=40, color=WHITE, bold=True, spacing=1.1)
+    text(slide, 1.1, 2.5, 11.2, 0.9, "与校园机房大文件分发系统", size=40, color=WHITE, bold=True, spacing=1.1)
+    rect(slide, 1.1, 3.7, 3.2, 0.05, fill=ACCENT)
+    text(slide, 1.1, 3.95, 10.6, 1.0,
+         "从机房分发的真实痛点出发：UDP 缺什么、我们补了什么、\n"
+         "补的过程中踩了哪些坑、哪些做法算得上创新。",
          size=16, color=RGBColor(0xC9, 0xD6, 0xE4), spacing=1.4)
-    text(slide, 1.1, 5.55, 6.2, 0.4, "组长：刘子杨　·　组员：纪景瑞、黎博文", size=14, color=WHITE)
-    text(slide, 1.1, 5.95, 6.0, 0.4, "2026-12-07　·　74 个用例全绿　·　4 个真抓包", size=12, color=RGBColor(0x8F, 0xB4, 0xDC))
-    text(slide, 7.6, 5.55, 5.0, 0.4, "github.com/mignon659410-code/rudp-campus-distribution",
+    text(slide, 1.1, 5.5, 6.2, 0.4, "组长：刘子杨　·　组员：纪景瑞、黎博文", size=14, color=WHITE)
+    text(slide, 1.1, 5.9, 6.4, 0.4, "2026-12-07　·　74 个用例全绿　·　4 个真抓包", size=12, color=RGBColor(0x8F, 0xB4, 0xDC))
+    text(slide, 7.6, 5.5, 5.0, 0.4, "github.com/mignon659410-code/rudp-campus-distribution",
          size=11, color=RGBColor(0x8F, 0xB4, 0xDC), align=PP_ALIGN.RIGHT)
-    notes(slide, "开场 20 秒：我们做的是'自己在 UDP 上造传输层'，不是调库。一句话概括——"
-                 "把 TCP 的核心机制从零写一遍，再用数据和抓包证明它对。")
+    notes(slide, "开场 20 秒：先给场景，再给身份。我们不是调库，是在 UDP 上自己造一层传输，"
+                 "并用三种手段证明它确实能干活。")
 
 
-def s02_overview(prs):
+def s02_background(prs):
     slide = new_slide(prs)
-    header(slide, "OVERVIEW", "一页看懂这个项目")
-    cards = [
-        ("74", "自动化用例全绿\n单元 / 仿真 / 真实 socket 端到端", ACCENT),
-        ("43.6×", "与内核 TCP 的耗时比\n1 MB 回环，差距来自用户态逐包处理", INK),
-        ("149.328 s", "512 KB、10% 丢包下的端到端耗时\nSHA-256 校验一致", RED),
-        ("4", "个真抓包 pcapng\n握手 / 快速重传 / 超时 / 续传", GREEN),
-    ]
-    w, gap = 2.83, 0.18
-    for i, (value, label, color) in enumerate(cards):
-        kpi(slide, 0.75 + i * (w + gap), 1.7, w, 1.92, value, label, color)
-    bullets(slide, 0.75, 4.0, 11.9, [
-        ("协议层：", "16 字节定长头 + CRC32，累积 ACK + SACK，RTO 按 Jacobson/Karels 自适应，滑动窗口按段控"),
-        ("拥塞层：", "慢启动 / 拥塞避免 / 快速恢复，另有固定窗口对照，用来证明“机制到底换来了什么”"),
-        ("应用层：", "分块 + SHA-256 + 断点续传（`.part` + meta），服务端 LIST/GET/RESUME/QUIT"),
-        ("验证层：", "仿真对照（固定 seed）+ 真实 socket 弱网中继 + 原始套接字抓包，每一项结论都能溯源到文件"),
-    ], size=16, gap=0.62)
+    header(slide, "CONTEXT", "背景：机房分发为什么需要“自己的传输层”",
+           "真实场景 + 真实约束，决定了这道题不是“再写一个 TCP 外壳”")
+    bullets(slide, 0.75, 1.72, 6.5, [
+        ("4 GB 镜像 × 200 台机器：", "课前一小时集中分发，时间窗口很窄，重传一个字节都要算成本。"),
+        ("网络不可控：", "机房交换机、无线回程、虚拟机网卡都会丢包，且丢得没有规律。"),
+        ("TCP 是黑盒：", "想换重传或拥塞策略要动内核；实验课上也没法演示“为什么这样设计”。"),
+        ("教学要能复现：", "同一份数据、同一个 seed，必须反复跑出同一张图、同一组数。"),
+    ], size=14, gap=1.05)
+
+    rect(slide, 7.6, 1.72, 5.0, 3.45, fill=SOFT, line=LINE, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+    text(slide, 7.9, 1.9, 4.4, 0.35, "硬约束（决定技术选型）", size=12.5, color=ACCENT, bold=True)
+    text(slide, 7.9, 2.35, 4.4, 3.1,
+         "不能改内核、不能改交换机\n"
+         "只能单机 Python 实现\n"
+         "3 人、2–4 周\n"
+         "每一条结论都要有文件能指认",
+         size=13, color=INK, spacing=2.0)
+
+    rect(slide, 0.75, 5.75, 11.85, 0.85, fill=ACCENT_SOFT, line=None, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+    text(slide, 1.0, 5.92, 11.4, 0.6,
+         "→ 结论：要能在同一台机器上注入丢包、观察窗口、定位重传，只能自己造一层，并且让它接上真实文件分发。",
+         size=14, color=ACCENT, bold=True)
+    notes(slide, "背景要讲出“不得不做”的感觉：时间是死的、网络是坏的、TCP 是不能改的。"
+                 "这一页结束后，老师应该已经接受“自己实现传输层”是合理选择。")
     footer(slide, 2)
-    notes(slide, "四个数字是全场的地基：74 个用例说明代码可信，43.6× 说明我们的差距在哪，"
-                 "149 秒是诚实数据，4 个抓包是老师最想看的证据。")
 
 
-def s03_position(prs):
+def s03_problem(prs):
     slide = new_slide(prs)
-    header(slide, "POSITIONING", "为什么是这道题：题目池里的空位",
-           "选题判据：真实场景 + 自己实现通信机制 + 可量化验证")
-    text(slide, 0.75, 1.95, 5.6, 0.35, "题目池 1–4 的共性", size=15, color=ACCENT, bold=True)
-    bullets(slide, 0.75, 2.4, 5.6, [
-        ("真实场景：", "校园网、医院、课堂、跨设备"),
-        ("自研通信：", "至少有一个自己写的协议/服务"),
-        ("可量化：", "能耗、时延、丢包率、正确性"),
-    ], size=15, gap=0.55)
-    text(slide, 0.75, 4.3, 5.6, 0.35, "但这 8 道题都没碰到“传输层”", size=15, color=RED, bold=True)
-    text(slide, 0.75, 4.75, 5.6, 1.6,
-         "校园网测量只测量、不实现；叫号与答题是 socket 用法练习；\n"
-         "WebRTC 传文件调的是现成协议栈。\n"
-         "→ 没有人需要解释“为什么重传要这样设计”。",
-         size=13, color=MUTED, spacing=1.5)
-    rows = [
-        ["候选方向", "用到的知识", "缺什么"],
-        ["校园网质量测量", "ICMP / 时延统计", "不实现协议"],
-        ["医院叫号 / 课堂答题", "TCP socket、并发", "停在应用层，机制是现成的"],
-        ["WebRTC 文件传输", "SDP / ICE / DTLS", "传的是别人的协议栈"],
-        ["本项目 RUDP", "窗口 / SACK / RTO / AIMD", "—"],
-    ]
-    add_table(slide, 6.75, 1.95, 5.82, rows, [1.95, 1.95, 1.92], fs=11.5, hdr_fs=11.5, row_h=0.72)
+    header(slide, "PROBLEM", "UDP 给了什么，又缺什么",
+           "把“不可靠”拆成六个可逐项实现、逐项验证的缺口")
+
+    rect(slide, 0.75, 1.72, 5.5, 3.5, fill=SOFT, line=LINE, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+    text(slide, 1.0, 1.9, 5.0, 0.35, "UDP 已经给的", size=13, color=MUTED, bold=True)
+    text(slide, 1.0, 2.35, 5.0, 3.1,
+         "端口复用，多个会话互不干扰\n"
+         "16 位校验和，坏包能被识别\n"
+         "保留报文边界，不必自己做粘包拆包\n"
+         "无连接，开销小、启动快",
+         size=13, color=INK, spacing=2.0)
+
+    rect(slide, 6.55, 1.72, 6.05, 3.5, fill=RGBColor(0xF7, 0xFB, 0xF8), line=GREEN, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+    text(slide, 6.8, 1.9, 5.6, 0.35, "需要补上的六件事", size=13, color=GREEN, bold=True)
+    text(slide, 6.8, 2.32, 5.6, 3.2,
+         "① 有序交付：乱序到达要能重排\n"
+         "② 丢包重传：超时与快速重传两条路径\n"
+         "③ 去重：重传不能变成重复写入\n"
+         "④ 窗口与流控：不让接收方被淹没\n"
+         "⑤ 拥塞控制：丢包时主动降速\n"
+         "⑥ 连接管理：握手、关闭、半开连接",
+         size=12.5, color=INK, spacing=1.75)
+
+    text(slide, 0.75, 5.52, 11.85, 0.6,
+         "→ 我们的判断：这六件事每一块都能单独设计、单独测试——这就是分阶段实现、分实验验证的依据。",
+         size=13.5, color=ACCENT, bold=True)
+    notes(slide, "这一页是把“不可靠”翻译成工程清单。讲的时候手指着右边六条："
+                 "后面每一页机制、每一个实验，都对应这里的某一条。")
     footer(slide, 3)
-    notes(slide, "这一页回答老师第一个问题：为什么不选更“熟悉”的题。判据是三条，本项目正好填上"
-                 "“自己实现传输层”这个空位。")
 
 
-def s04_requirements(prs):
+def s04_goal(prs):
     slide = new_slide(prs)
-    header(slide, "REQUIREMENTS", "需求与证据：每条需求都指得出文件",
-           "报告第 2 节；需求 F1–F6 全部有可复现证据")
+    header(slide, "GOAL", "目标：做到什么程度算成功",
+           "五条判据，每条都指向一个能打开的文件或一条能重跑的命令")
     rows = [
-        ["需求", "怎么证明"],
-        ["丢包下完整交付", "实验 D：0% / 5% / 10% 三档丢包，三条链路 SHA-256 全部一致"],
-        ["选择性重传与窗口控制", "实验 A：重传字节占比 27.5% → 14.3%（10% 丢包）；实验 B 画 cwnd 轨迹"],
-        ["拥塞控制", "慢启动 / 拥塞避免 / 快速恢复，与固定窗口 8 对照（fixed 更快，如实写）"],
-        ["应用层完整性", "分块 + SHA-256，续传前后哈希一致（F-resume.json）"],
-        ["断点续传", "`.part` 长度即偏移：8,388,608 B 处恢复，实发 96,468,992 B"],
-        ["可复现", "固定 seed；74 个用例；`python -m scripts.run_checks` 一条命令自检"],
+        ["要做到", "判据", "证据"],
+        ["丢包下完整交付", "0% / 5% / 10% 三档丢包，成品 SHA-256 全部一致", "实验 D"],
+        ["少发无用字节", "同一丢包率下，重传字节占比明显下降", "实验 A：27.5% → 14.3%"],
+        ["拥塞行为可控", "cwnd 有慢启动与回落，并与固定窗口对照", "实验 B 曲线"],
+        ["中断后可续传", "从 8,388,608 B 处恢复，成品哈希仍一致", "F-resume 日志"],
+        ["别人能一键复现", "一条命令跑完 74 个用例 + 仿真冒烟", "run_checks"],
     ]
-    add_table(slide, 0.75, 1.86, 11.85, rows, [3.0, 8.85], fs=14, hdr_fs=14, row_h=0.66)
+    add_table(slide, 0.75, 1.72, 11.85, rows, [2.7, 6.3, 2.85], fs=12.5, hdr_fs=13, row_h=0.74)
+    text(slide, 0.75, 6.22, 11.85, 0.5,
+         "写进报告的不是“我们实现了”，而是“在什么条件下、用什么数字证明了”。",
+         size=12.5, color=MUTED)
+    notes(slide, "目标页要先把验收标准摆出来，后面所有内容都在还这五笔账。")
     footer(slide, 4)
-    notes(slide, "需求不是列功能，而是列'证据'。老师问任何一条，我都能定位到 JSON 或日志。")
 
 
-def s05_architecture(prs):
+def s05_design(prs):
     slide = new_slide(prs)
-    header(slide, "ARCHITECTURE", "三层结构：业务无关的传输层")
+    header(slide, "DESIGN", "总体设计：三层结构 + 双轨验证",
+           "传输层与业务解耦：换应用不用改协议，换验证方式不用改代码")
 
     bands = [
-        ("应用层", 1.85, ACCENT_SOFT, ACCENT,
-         "apps/server.py  ·  apps/client.py  ·  apps/fileproto.py  ·  apps/bench.py",
-         "LIST / GET / RESUME / QUIT　|　分块 64 KB　|　SHA-256　|　断点续传"),
-        ("传输层", 3.15, RGBColor(0xEF, 0xF6, 0xF1), GREEN,
-         "rudp/sender.py  ·  rudp/receiver.py  ·  rudp/packet.py  ·  rudp/congestion.py",
-         "滑动窗口　|　累积 ACK + SACK　|　RTO 自适应　|　快速重传 / 恢复　|　AIMD"),
-        ("承载层", 4.45, RGBColor(0xFB, 0xF0, 0xEF), RED,
-         "UDP socket（真实）  ·  apps/lossy_proxy.py（弱网中继）  ·  rudp/link.py（单线程仿真）",
-         "回环 / 真网卡　|　定点丢包与时延　|　固定 seed 可复现"),
+        ("应用层", ACCENT, ACCENT_SOFT, "apps/server.py · apps/client.py · apps/fileproto.py",
+         "LIST / GET / RESUME / QUIT　｜　分块 64 KB　｜　SHA-256　｜　断点续传"),
+        ("传输层", GREEN, RGBColor(0xF2, 0xFB, 0xF5), "rudp/sender.py · receiver.py · packet.py · congestion.py",
+         "滑动窗口　｜　累积 ACK + SACK　｜　RTO 自适应　｜　快速重传 / 恢复　｜　AIMD"),
+        ("承载层", RED, RGBColor(0xFD, 0xF4, 0xF3), "UDP socket · apps/lossy_proxy.py · rudp/link.py",
+         "回环或真网卡　｜　定点丢包与时延　｜　固定 seed 可复现"),
     ]
-    for label, y, fill, color, mods, detail in bands:
-        rect(slide, 0.75, y, 8.55, 1.05, fill=fill, line=color, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
-        text(slide, 0.95, y + 0.13, 1.3, 0.35, label, size=15, color=color, bold=True)
-        text(slide, 2.25, y + 0.10, 6.85, 0.4, mods, size=11.5, color=INK)
-        text(slide, 2.25, y + 0.55, 6.85, 0.4, detail, size=11.5, color=MUTED)
+    for i, (name, color, soft, files, detail) in enumerate(bands):
+        y = 1.78 + i * 1.2
+        rect(slide, 0.75, y, 7.7, 1.04, fill=soft, line=color, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+        text(slide, 0.98, y + 0.12, 1.2, 0.35, name, size=14, color=color, bold=True)
+        text(slide, 2.2, y + 0.1, 6.0, 0.32, files, size=11, color=INK)
+        text(slide, 2.2, y + 0.5, 6.0, 0.4, detail, size=10, color=MUTED)
 
-    text(slide, 0.95, 5.75, 4.2, 0.35, "调用链（一次 GET）", size=13, color=ACCENT, bold=True)
-    text(slide, 0.75, 6.12, 8.6, 0.8,
+    rect(slide, 8.7, 1.78, 3.9, 3.55, fill=SOFT, line=LINE, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+    text(slide, 8.95, 1.95, 3.45, 0.35, "双轨验证", size=13, color=ACCENT, bold=True)
+    text(slide, 8.95, 2.4, 3.45, 2.8,
+         "① 确定性仿真\n   固定 seed，结果可复算\n\n"
+         "② 真实 socket\n   经丢包中继，验端到端\n\n"
+         "③ 原始套接字抓包\n   pcapng + Lua 解码",
+         size=11.5, color=INK, spacing=1.6)
+
+    text(slide, 0.75, 5.6, 11.85, 0.3, "调用链（一次 GET）", size=12, color=ACCENT, bold=True)
+    text(slide, 0.75, 5.96, 11.85, 0.9,
          "client.download → RudpConnection.connect → sendall(命令) → recv_line(OK size sha256)\n"
          "→ recv_exact(数据) → 落 `.part` → 校验 → os.replace 成正式文件",
-         size=11, color=MUTED, spacing=1.4)
-
-    rect(slide, 9.6, 1.85, 3.0, 3.65, fill=SOFT, line=LINE, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
-    text(slide, 9.8, 2.0, 2.6, 0.35, "规模", size=13, color=ACCENT, bold=True)
-    for i, (k, v) in enumerate([
-        ("Python 模块", "12 个"),
-        ("代码量", "约 1,900 行"),
-        ("第三方依赖", "无（仅标准库）"),
-        ("测试", "8 文件 / 74 用例"),
-        ("文档", "10 篇 + 协议规范"),
-    ]):
-        text(slide, 9.8, 2.45 + i * 0.58, 2.6, 0.3, k, size=11.5, color=MUTED)
-        text(slide, 9.8, 2.45 + i * 0.58, 2.55, 0.3, v, size=12.5, color=INK, bold=True, align=PP_ALIGN.RIGHT)
+         size=12, color=INK, spacing=1.5)
+    notes(slide, "讲结构只讲一句话：上面是业务，中间是协议，下面是真实的网络；三层各自能单独测。")
     footer(slide, 5)
-    notes(slide, "强调分层：传输层不依赖业务代码，所以能单独测、单独仿真。调用链那一行是为了应对"
-                 "'一次下载到底经过哪些函数'这种追问。")
 
 
 def s06_packet(prs):
     slide = new_slide(prs)
-    header(slide, "PROTOCOL", "报文格式：16 字节定长头 + CRC32")
-    add_pic(slide, "02-1-packet-format.png", (0.75, 1.55, 11.85, 4.1))
-    for i, (lead, rest) in enumerate([
-        ("SACK 放 ACK 载荷：", "DATA 头保持 16 字节最紧，不用改报文格式就能加选择性确认"),
-        ("MSS 1200：", "留出 IP + UDP 头余量，避免分片——分片丢失会连带整包重传"),
-        ("CRC32 覆盖头 + 载荷：", "校验失败直接丢包，交给重传，而不是把坏数据往上递"),
-    ]):
-        text(slide, 0.75 + i * 3.95, 5.95, 3.75, 0.9, f"{lead}\n{rest}", size=11.5, color=INK, spacing=1.35)
-    footer(slide, 6)
-    notes(slide, "抓包时按字节对：魔数 RU、类型、Seq、Ack、Window、Length、CRC。"
-                 "E 证据里的十六进制视图就是照这张图讲的。")
-
-
-def s07_mechanisms(prs):
-    slide = new_slide(prs)
-    header(slide, "MECHANISM", "四个机制，每个都有代码位置与证据")
-    rows = [
-        ["机制", "做法", "代码", "证据"],
-        ["滑动窗口", "按段控窗，上限 min(cwnd, peer_window)", "sender.py", "实验 A/B 的吞吐与 cwnd"],
-        ["累积 ACK + SACK", "左闭右开区间，最多带 3 块", "packet.py / receiver.py", "E-sack 帧 41–45"],
-        ["RTO 自适应", "Jacobson/Karels + 采样三道门槛", "sender.py", "E-timeout：间隔 62 ms 重传"],
-        ["快速重传与恢复", "3 个重复 ACK 触发，每次丢失只减半一次", "congestion.py", "E-fast-retransmit 帧 46"],
+    header(slide, "PROTOCOL", "报文格式：16 字节定长头 + CRC32",
+           "头越小，每段能装的货越多；信息分层放，DATA 头保持最紧")
+    add_pic(slide, "02-1-packet-format.png", (0.75, 1.72, 11.85, 3.6))
+    cols = [
+        ("SACK 放 ACK 载荷", "不改 DATA 头就能加选择性确认，接收方顺手把缺口报回来。"),
+        ("MSS = 1200", "给 IP + UDP 头留出余量，避免分片——分片丢了要整包重传。"),
+        ("CRC32 覆盖头 + 载荷", "校验失败直接丢包交给重传，绝不把坏数据往上层递。"),
     ]
-    add_table(slide, 0.75, 1.75, 11.85, rows, [2.3, 4.85, 2.35, 2.35], fs=12.5, hdr_fs=13, row_h=0.78)
-    text(slide, 0.75, 5.95, 11.85, 0.7,
-         "关键细节：快速重传按“丢失事件”去重（`_fast_retx_base`）——否则一次丢包会连续减半，把 cwnd 打到 3。",
-         size=12.5, color=ACCENT)
+    for i, (title, body) in enumerate(cols):
+        x = 0.75 + i * 4.02
+        text(slide, x, 5.6, 3.7, 0.3, title, size=12.5, color=ACCENT, bold=True)
+        text(slide, x, 5.95, 3.7, 0.85, body, size=11.5, color=INK, spacing=1.35)
+    notes(slide, "格式页别逐字节念，只讲三个取舍：头为什么短、SACK 为什么不占 DATA 头、MSS 为什么是 1200。")
+    footer(slide, 6)
+
+
+def s07_window(prs):
+    slide = new_slide(prs)
+    header(slide, "MECHANISM 1", "窗口与确认：既不淹没接收方，也不停下来等",
+           "对应第 3 页的第 ①③④ 条：有序、去重、流控")
+    bullets(slide, 0.75, 1.72, 5.6, [
+        ("按段控窗：", "上限 min(cwnd, peer_window)，窗口单位是“段”而不是字节，和 MSS 对齐。"),
+        ("累积 ACK + SACK：", "ACK 号表示“这之前全收到”；SACK 块报“这些我也收到了”，左闭右开、最多 3 块。"),
+        ("窗口回填：", "接收方把空闲槽位塞进 ACK 的 window 字段；对方报 0 时按 1 处理，避免永久死锁。"),
+    ], size=13, gap=1.3)
+    add_pic(slide, "05-E-sack-frames.png", (6.55, 1.7, 6.1, 1.87),
+            caption="帧 41/42/45 都停在 ACK=12，第 45 帧同时报 SACK [13,16)")
+    text(slide, 6.55, 4.05, 6.1, 1.6,
+         "这段抓包说明：接收方手里有 13–15 号段，ACK 号不能前移，但 SACK 已经把缺口报清楚了——"
+         "发送端只需补 12 号这一段，而不是把 13 以后全部重发。",
+         size=11.5, color=MUTED, spacing=1.5)
+    text(slide, 0.75, 5.45, 5.6, 0.9,
+         "→ 一句话：ACK 说“到哪儿了”，SACK 说“手上有什么”，窗口说“还装得下多少”。",
+         size=13, color=ACCENT, bold=True, spacing=1.4)
+    notes(slide, "这页最容易讲清楚：ACK 是“到哪儿了”，SACK 是“我手上有哪些”，两者配合才不用盲目重发。")
     footer(slide, 7)
-    notes(slide, "这页是答辩主战场。每个机制都说清三件事：怎么做、写在哪、哪张图能证明。")
 
 
-def s08_cwnd(prs):
+def s08_rto(prs):
     slide = new_slide(prs)
-    header(slide, "EXPERIMENT B", "拥塞窗口真的在动吗")
-    add_pic(slide, "05-1-cwnd-curve.png", (0.75, 1.62, 7.3, 4.45),
-            caption="512 KB、5% 丢包；固定窗口恒为 8，AIMD 在丢包后回落再线性增长")
-    text(slide, 8.4, 1.75, 4.2, 0.35, "看到了什么", size=13, color=ACCENT, bold=True)
-    bullets(slide, 8.4, 2.2, 4.2, [
-        ("锯齿是真的：", "2.0 → 19.6 → 回落"),
-        ("恢复也是真的：", "快速恢复期内 cwnd 按重复 ACK 膨胀"),
-        ("但更慢：", "AIMD 2.48 s vs 固定窗口 8 的 1.93 s"),
-    ], size=12.5, gap=0.82)
-    rect(slide, 8.4, 4.75, 4.2, 1.45, fill=RGBColor(0xFB, 0xF0, 0xEF), line=RED, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
-    text(slide, 8.6, 4.87, 3.85, 1.2,
-         "诚实结论：仿真器只注随机丢包、没有排队，\n所以砍窗只有代价没有收益。要证明 AIMD 的优势，\n得给仿真器加瓶颈队列。",
-         size=10.5, color=INK, spacing=1.3)
+    header(slide, "MECHANISM 2", "RTO：把“等多久”变成可测量的问题",
+           "对应第 3 页的第 ② 条：超时重传的前提是 RTO 得准")
+    bullets(slide, 0.75, 1.72, 5.6, [
+        ("Jacobson/Karels：", "srtt、rttvar 指数平滑，rto = srtt + 4·rttvar，按 RFC 6298 的系数。"),
+        ("三道采样门槛：", "只采未重传的段；只采发送时间晚于上一个 ACK 的段；样本不超过 2×RTO。"),
+        ("握手时 seed_rtt：", "用 SYN→SYNACK 的实测时延预置 srtt，回环上从 0.3 s 起步降到毫秒级。"),
+        ("超时退避：", "每次翻倍、上限 8 s；连续 12 次判死，避免无限等待。"),
+    ], size=12.5, gap=1.1)
+    add_pic(slide, "05-E-timeout-frames.png", (6.55, 1.7, 6.1, 1.7),
+            caption="帧 6 / 7：Seq=0 重发，间隔 62 ms，正好是当时的 RTO")
+    text(slide, 6.55, 4.05, 6.1, 1.6,
+         "这 62 ms 不是猜的：它是 srtt + 4·rttvar 算出来的当时值，抓包能逐帧对上，"
+         "这也是我们后来敢动 RTO 采样的底气。",
+         size=11.5, color=MUTED, spacing=1.5)
+    text(slide, 0.75, 5.8, 5.6, 0.9,
+         "→ 一句话：RTO 不是常数，是被测量出来的；采样错了，重传策略再对也没用。",
+         size=13, color=ACCENT, bold=True, spacing=1.4)
+    notes(slide, "RTO 页的重点是“为什么需要三道门槛”，这是踩过坑之后的经验，不是教科书抄的。")
     footer(slide, 8)
-    notes(slide, "这一页是全组最关键的'敢讲缺点'：曲线确实在动，但在随机丢包模型下 AIMD 更慢，"
-                 "我们把它写进报告和图表注释，而不是藏起来。")
 
 
-def s09_exp_a(prs):
+def s09_fast(prs):
     slide = new_slide(prs)
-    header(slide, "EXPERIMENT A", "回退 N vs 选择重传：省字节不等于省时间")
-    add_pic(slide, "05-2-retransmit-ratio.png", (0.75, 1.62, 7.9, 4.15))
-    text(slide, 8.95, 1.7, 3.6, 0.35, "512 KB，3 个种子平均", size=12, color=MUTED)
-    bullets(slide, 8.95, 2.15, 3.65, [
-        ("10% 丢包：", "重传占比 27.5% → 14.3%"),
-        ("但耗时：", "4.24 s → 9.84 s，反而慢一倍"),
-        ("原因：", "选择重传要等超时才能补齐缺口"),
-        ("5% 时：", "两者基本持平（2.64 vs 2.48 s）"),
-    ], size=12.5, gap=0.66)
-    text(slide, 8.95, 5.2, 3.65, 1.0,
-         "结论：省带宽 ≠ 省时间。高丢包下“等缺口补齐”比“整窗重发”更贵。",
-         size=12, color=ACCENT, spacing=1.35)
+    header(slide, "MECHANISM 3", "快速重传与快速恢复：别让一次丢包打到 3",
+           "对应第 3 页的第 ②⑤ 条：重传要快，降速要克制")
+    bullets(slide, 0.75, 1.72, 6.6, [
+        ("3 个重复 ACK：", "不等到 RTO 就重传，这在弱网下能把等待时间从秒级压到毫秒级。"),
+        ("按“丢失事件”去重：", "同一 base 只减半一次（`_fast_retx_base`）——否则一次丢包会连续减半，把 cwnd 打到 3。"),
+        ("快速恢复而非慢启动：", "ssthresh = cwnd/2，cwnd = ssthresh + 3，恢复期内每来一个重复 ACK 膨胀 1。"),
+        ("恢复退出：", "新 ACK 到达时收敛回 ssthresh，回到拥塞避免，不再继续膨胀。"),
+    ], size=12.5, gap=1.15)
+
+    stats = [("2.0 → 19.6", "cwnd 轨迹（见实验 B）", ACCENT),
+             ("1 次", "一次丢失只减半一次", GREEN),
+             ("4 个用例", "覆盖触发、去重、膨胀、退出", RED)]
+    for i, (value, label, color) in enumerate(stats):
+        y = 1.72 + i * 1.32
+        rect(slide, 7.6, y, 5.0, 1.12, fill=SOFT, line=LINE, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+        text(slide, 7.85, y + 0.16, 4.5, 0.5, value, size=22, color=color, bold=True)
+        text(slide, 7.85, y + 0.68, 4.5, 0.35, label, size=11, color=MUTED)
+    text(slide, 0.75, 5.72, 6.6, 0.9,
+         "→ 一句话：快速重传解决“等太久”，丢失事件去重解决“降太多”，缺一不可。",
+         size=13, color=ACCENT, bold=True, spacing=1.4)
+    notes(slide, "这页的杀手锏是“一次丢失只减半一次”：如果不做去重，cwnd 会被打到 3，"
+                 "吞吐直接掉一个数量级——这是我们调性能时最痛的一处。")
     footer(slide, 9)
-    notes(slide, "这条反直觉结论很加分：学生常以为选择性重传一定更好，我们用数据说明它的代价在超时等待上。")
 
 
 def s10_app(prs):
     slide = new_slide(prs)
-    header(slide, "APPLICATION", "分发与续传：把“可靠”接到真实文件上")
-    add_pic(slide, "05-F-resume-frames.png", (0.75, 1.68, 6.55, 3.9),
+    header(slide, "APPLICATION", "接到真实文件：分块、校验、断点续传",
+           "协议再好，最终要能落成一个字节都不差的文件")
+    add_pic(slide, "05-F-resume-frames.png", (0.75, 1.7, 6.4, 2.85),
             caption="F-resume 第 4 帧：负载里能看到 RESUME big.bin 8388608")
     steps = [
         ("`.part` 8,388,608 B", "上次中断留下的已下载部分"),
@@ -408,71 +434,21 @@ def s10_app(prs):
     ]
     for i, (lead, rest) in enumerate(steps):
         y = 1.75 + i * 1.02
-        rect(slide, 7.7, y, 0.34, 0.34, fill=ACCENT, shape=MSO_SHAPE.OVAL)
-        text(slide, 7.7, y + 0.04, 0.34, 0.3, str(i + 1), size=11, color=WHITE, bold=True, align=PP_ALIGN.CENTER)
-        text(slide, 8.2, y - 0.02, 4.4, 0.35, lead, size=13, color=INK, bold=True)
-        text(slide, 8.2, y + 0.32, 4.4, 0.5, rest, size=11, color=MUTED, spacing=1.25)
+        rect(slide, 7.55, y, 0.34, 0.34, fill=ACCENT, shape=MSO_SHAPE.OVAL)
+        text(slide, 7.55, y + 0.04, 0.34, 0.3, str(i + 1), size=11, color=WHITE, bold=True, align=PP_ALIGN.CENTER)
+        text(slide, 8.05, y - 0.02, 4.55, 0.35, lead, size=13, color=INK, bold=True)
+        text(slide, 8.05, y + 0.32, 4.55, 0.5, rest, size=11, color=MUTED, spacing=1.25)
+    text(slide, 0.75, 5.0, 6.4, 0.7,
+         "坑：必须校验整个 .part，而不是只校验新收到的部分——否则半截文件会通过检查。",
+         size=11.5, color=RED, spacing=1.3)
+    notes(slide, "应用层这页证明“能用”：断点续传是分发场景最刚需的功能，而且哈希能自证。")
     footer(slide, 10)
-    notes(slide, "续传的坑：必须校验整个 .part，而不是只校验新收到的部分，否则半截文件会通过检查。")
 
 
-def s11_exp_d(prs):
+def s11_pitfalls(prs):
     slide = new_slide(prs)
-    header(slide, "EXPERIMENT D", "真实 socket + 丢包中继：端到端会怎样")
-    add_pic(slide, "05-4-e2e-lossy.png", (0.75, 1.62, 8.05, 4.0))
-    text(slide, 9.1, 1.7, 3.5, 0.35, "512 KB，seed 7", size=12, color=MUTED)
-    bullets(slide, 9.1, 2.15, 3.5, [
-        ("0%：", "0.250 s，16.78 Mbps"),
-        ("5%：", "19.875 s，0.21 Mbps"),
-        ("10%：", "149.328 s，0.03 Mbps"),
-    ], size=12.5, gap=0.62)
-    text(slide, 9.1, 4.35, 3.55, 1.3,
-         "三次传输 SHA-256 全部一致。\n慢不是因为带宽或窗口：约 44 次丢失，\n每次都在等 RTO 退避。",
-         size=11.5, color=INK, spacing=1.35)
-    footer(slide, 11)
-    notes(slide, "149 秒是全场最容易被质疑的数字，必须能立刻解释：44 次丢失 × RTO 等待 + 线程抖动，"
-                 "并且在 docs/07 里做过归因实验（窗口 256、rto_min 扫描、退避重置）。")
-
-
-def s12_tcp(prs):
-    slide = new_slide(prs)
-    header(slide, "EXPERIMENT C", "与内核 TCP 的差距：43.6× 花在哪", )
-    add_pic(slide, "05-5-tcp-vs-rudp.png", (0.75, 1.62, 7.0, 3.6))
-    rows = [
-        ["因素", "量级", "说明"],
-        ["逐包 recvfrom + settimeout", "主要", "每包两次系统调用 + 超时管理"],
-        ["用户态拷贝与 CRC32", "次要", "Python 层 bytes 拼接"],
-        ["无批量收发（无 sendmmsg）", "次要", "每段一次 sendto"],
-        ["内核 TCP 的 GRO/GSO / 零拷贝", "对比项", "用户态 Python 拿不到"],
-    ]
-    add_table(slide, 7.95, 1.72, 4.65, rows, [1.9, 0.75, 2.0], fs=10.5, hdr_fs=11, row_h=0.72)
-    text(slide, 0.75, 5.55, 11.85, 0.8,
-         "TCP 0.9 ms（9,216 Mbps）　RUDP 39.7 ms（211.4 Mbps）　→　差距在执行效率，不在协议正确性。",
-         size=13.5, color=ACCENT, spacing=1.3)
-    footer(slide, 12)
-    notes(slide, "这里要主动说'我们慢在哪'，并且给出改进路径（批量 I/O、select 替代 20 ms 轮询），"
-                 "而不是辩解说 Python 慢所以不算。")
-
-
-def s13_pcap(prs):
-    slide = new_slide(prs)
-    header(slide, "EVIDENCE", "真抓包：机制在报文里长什么样")
-    add_pic(slide, "05-E-sack-frames.png", (0.75, 1.6, 5.9, 3.75),
-            caption="帧 41/42/45 都停在 ACK=12，第 45 帧同时报 SACK [13,16)")
-    add_pic(slide, "05-E-timeout-frames.png", (6.85, 1.6, 5.75, 3.75),
-            caption="Seq=0 重发，间隔约 62 ms，正好是当时的 RTO")
-    text(slide, 0.75, 5.85, 11.85, 0.85,
-         "捕获点要写清楚：本机装不上 Npcap 时用管理员 Python 原始套接字抓回环，再交给 TShark 5.0.0 解码；"
-         "Lua 解析器 `course-rudp.lua` 把自定义头展开成字段。",
-         size=11.5, color=MUTED, spacing=1.35)
-    footer(slide, 13)
-    notes(slide, "老师最爱问'这是真抓的吗'。回答：4 个 pcapng 按帧号可复核，E-F-frames.json 记录了每张图的帧号，"
-                 "reproduce-e-f.py 能一键重跑。")
-
-
-def s14_pitfalls(prs):
-    slide = new_slide(prs)
-    header(slide, "PITFALLS", "四个坑：从 60 KB/s 到能用的全过程")
+    header(slide, "PITFALLS", "问题一：吞吐被压到 60 KB/s，四个坑",
+           "第一版真实 socket 只有 60 KB/s；四个坑是逐个定位、逐个修掉的")
     items = [
         ("① 静默死亡的线程", "Windows 收到 ICMP 端口不可达后，下一次 recvfrom 抛 WSAECONNRESET；"
                           "ioctl 方案在 Python 里不可用，改为在收包层吞掉。"),
@@ -483,15 +459,107 @@ def s14_pitfalls(prs):
     ]
     for i, (title, body) in enumerate(items):
         x = 0.75 + (i % 2) * 6.1
-        y = 1.75 + (i // 2) * 2.35
+        y = 1.7 + (i // 2) * 2.35
         rect(slide, x, y, 5.7, 2.05, fill=SOFT, line=LINE, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
-        text(slide, x + 0.28, y + 0.2, 5.15, 0.4, title, size=14.5, color=ACCENT, bold=True)
+        text(slide, x + 0.28, y + 0.2, 5.15, 0.4, title, size=14, color=ACCENT, bold=True)
         text(slide, x + 0.28, y + 0.7, 5.15, 1.2, body, size=11.5, color=INK, spacing=1.4)
+    notes(slide, "四个坑每个都是“现象—定位—修复”三句话。老师爱听这种，因为它证明你真跑过。")
+    footer(slide, 11)
+
+
+def s12_attribution(prs):
+    slide = new_slide(prs)
+    header(slide, "PITFALLS", "问题二：10% 丢包还要 149 秒，慢在哪",
+           "不猜，逐个做对照实验把嫌疑排掉")
+    rows = [
+        ["怀疑", "怎么试", "结果"],
+        ["窗口太小", "窗口 64 → 256", "104.81 s，几乎无改善 → 排除"],
+        ["RTO 下限太高", "rto_min 扫 0.05 / 0.10 / 0.20 / 0.30", "0.05 最好（4.95 s），抬高反而更慢 → 确认"],
+        ["退避后重置 srtt", "按 RFC 6298 §5.7 改一版", "5% 从 3.72 s 变 15.50 s → 回滚"],
+        ["丢失后补缺口", "`_retransmit_next_gap` A/B 对照", "10% 下 88.02 s vs 122.91 s → 删除"],
+    ]
+    add_table(slide, 0.75, 1.72, 11.85, rows, [2.4, 5.15, 4.3], fs=12, hdr_fs=12.5, row_h=0.82)
+    text(slide, 0.75, 5.9, 11.85, 0.9,
+         "→ 归因：约 44 次丢失 × 每次 1–3.4 s 的 RTO 等待 ≈ 149 s；剩余抖动来自线程调度与 20 ms 轮询粒度。",
+         size=13, color=ACCENT, bold=True, spacing=1.3)
+    notes(slide, "这页是全组最有说服力的地方：不是解释一句“Python 慢”，而是四次对照实验。"
+                 "149 秒要能当场拆开算给老师听。")
+    footer(slide, 12)
+
+
+def s13_innovation(prs):
+    slide = new_slide(prs)
+    header(slide, "INSIGHT", "创新点：四个“不这么做就踩坑”的设计",
+           "不是发明新协议，而是在工程约束下做出的四个选择")
+    items = [
+        ("01", "SACK 塞进 ACK 载荷", "DATA 头保持 16 字节不变，就获得了选择性确认能力；扩容时也不用改报文格式。", ACCENT),
+        ("02", "按“丢失事件”去重重传", "同一 base 只减半一次，避免一次丢包引发连续减半；这是从 60 KB/s 到能用的关键一步。", GREEN),
+        ("03", "仿真 / 真 socket / 抓包三轨对照", "同一套 sender 代码，既能在固定 seed 下复算，也能经丢包中继跑真实 socket，还能用 pcapng 逐帧核对。", ACCENT),
+        ("04", "把负结论写进报告", "AIMD 在随机丢包模型下更慢，我们照实写，并给出改进方向（瓶颈队列模型），而不是删掉这组数据。", RED),
+    ]
+    for i, (num, title, body, color) in enumerate(items):
+        x = 0.75 + (i % 2) * 6.05
+        y = 1.72 + (i // 2) * 2.3
+        rect(slide, x, y, 5.75, 1.85, fill=SOFT, line=LINE, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+        text(slide, x + 0.28, y + 0.18, 0.8, 0.45, num, size=20, color=color, bold=True)
+        text(slide, x + 1.05, y + 0.22, 4.4, 0.35, title, size=13.5, color=INK, bold=True)
+        text(slide, x + 1.05, y + 0.68, 4.4, 1.15, body, size=11, color=MUTED, spacing=1.35)
+    text(slide, 0.75, 6.02, 11.85, 0.6,
+         "→ 四个选择都不是“拍脑袋的设计偏好”，每一条背后都有一次具体的事故或一次对照实验。",
+         size=13, color=ACCENT, bold=True)
+    notes(slide, "创新点要讲“为什么这么选”，不是喊口号。第四条尤其加分：敢把不利数据留在报告里。")
+    footer(slide, 13)
+
+
+def s14_results(prs):
+    slide = new_slide(prs)
+    header(slide, "RESULTS", "结果：四个实验，一张表看完",
+           "同一套代码、同一份数据，三档丢包、两种重传、两种控窗、一个 TCP 对照")
+    rows = [
+        ["实验", "配置", "关键数字"],
+        ["A 重传策略", "512 KB，丢弃 0/2/5/10%，3 seed 平均", "重传占比 27.5% → 14.3%（10%）；耗时 4.24 s → 9.84 s"],
+        ["B 拥塞控制", "512 KB，5% 丢包，固定窗口 8 vs AIMD", "1.93 s vs 2.48 s；cwnd 2.0 → 19.6 → 回落"],
+        ["C 与 TCP 对照", "1 MB 回环，内核 TCP vs 自研", "0.9 ms vs 39.7 ms，43.6×，差在执行效率"],
+        ["D 真实弱网", "512 KB，经丢包中继 0/5/10%", "0.250 s / 19.875 s / 149.328 s，SHA-256 全一致"],
+    ]
+    add_table(slide, 0.75, 1.72, 11.85, rows, [2.2, 4.85, 4.8], fs=11.5, hdr_fs=12.5, row_h=0.72)
+    kpis = [("74", "自动化用例全绿"), ("4", "真抓包 pcapng"), ("43.6×", "与内核 TCP 的耗时比")]
+    for i, (value, label) in enumerate(kpis):
+        kpi(slide, 0.75 + i * 4.0, 5.55, 3.75, 1.15, value, label)
+    notes(slide, "结果页只讲“这张表里哪一行最硬”：A 的反直觉、D 的 149 秒、C 的 43.6 倍，三个都能立刻解释原因。")
     footer(slide, 14)
-    notes(slide, "四个坑都是真实踩过的，每个都有'现象—定位—修复'三句话，比背概念有说服力。")
 
 
-def s15_close(prs):
+def s15_limits(prs):
+    slide = new_slide(prs)
+    header(slide, "LIMITS", "局限与下一步：我们没做到的，以及打算怎么做",
+           "评审最爱问“如果给你更多时间”——这页就是答案")
+    rect(slide, 0.75, 1.72, 5.7, 3.3, fill=RGBColor(0xFD, 0xF4, 0xF3), line=RED, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+    text(slide, 1.0, 1.9, 5.2, 0.35, "现在的局限", size=13, color=RED, bold=True)
+    text(slide, 1.0, 2.35, 5.2, 3.0,
+         "服务端串行处理，只支持单客户端\n"
+         "令牌桶限速只有设计，没有实现\n"
+         "仿真器没有瓶颈队列，只有随机丢包\n"
+         "Python 用户态吞吐约 211 Mbps",
+         size=12.5, color=INK, spacing=2.55)
+
+    rect(slide, 6.65, 1.72, 5.95, 3.3, fill=RGBColor(0xF2, 0xFB, 0xF5), line=GREEN, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+    text(slide, 6.9, 1.9, 5.5, 0.35, "下一步", size=13, color=GREEN, bold=True)
+    text(slide, 6.9, 2.35, 5.5, 3.0,
+         "reader 线程 + 每 peer 状态机，做多客户端\n"
+         "按字节速率做令牌桶整形\n"
+         "加瓶颈队列与随机早丢，验证 AIMD 收益\n"
+         "批量 I/O、select 替代 20 ms 轮询",
+         size=12.5, color=INK, spacing=2.55)
+
+    text(slide, 0.75, 5.45, 11.85, 0.7,
+         "→ 我们更愿意把这四条留在报告里：它们说明这套实现被真实压测过，也知道该往哪里走。",
+         size=13, color=ACCENT, bold=True, spacing=1.3)
+    notes(slide, "局限页不要念清单，讲“每条都在 docs 里写了怎么做”，让老师看到你知道边界在哪。")
+    footer(slide, 15)
+
+
+def s16_close(prs):
     slide = new_slide(prs)
     header(slide, "WRAP UP", "分工、复现与一句话总结")
     people = [("刘子杨", "组长 · 传输层", "packet / sender / receiver"),
@@ -499,33 +567,34 @@ def s15_close(prs):
               ("黎博文", "应用层与验证", "server / client / e2e_lossy")]
     for i, (name, role, files) in enumerate(people):
         x = 0.75 + i * 4.0
-        rect(slide, x, 1.72, 3.75, 1.35, fill=SOFT, line=LINE, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
-        text(slide, x + 0.25, 1.88, 3.3, 0.35, name, size=15, color=INK, bold=True)
-        text(slide, x + 0.25, 2.28, 3.3, 0.3, role, size=11.5, color=ACCENT)
-        text(slide, x + 0.25, 2.6, 3.3, 0.3, files, size=10.5, color=MUTED)
+        rect(slide, x, 1.7, 3.75, 1.3, fill=SOFT, line=LINE, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+        text(slide, x + 0.25, 1.85, 3.3, 0.35, name, size=15, color=INK, bold=True)
+        text(slide, x + 0.25, 2.24, 3.3, 0.3, role, size=11.5, color=ACCENT)
+        text(slide, x + 0.25, 2.56, 3.3, 0.3, files, size=10.5, color=MUTED)
 
-    rect(slide, 0.75, 3.35, 11.85, 1.55, fill=DARK, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
-    text(slide, 1.0, 3.52, 11.3, 1.3,
+    rect(slide, 0.75, 3.25, 11.85, 1.5, fill=DARK, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+    text(slide, 1.0, 3.42, 11.3, 1.25,
          "python -m scripts.run_checks　　　　# 编译 + 74 用例 + 仿真冒烟\n"
          "python -m apps.bench --only a,b,c --payload 524288\n"
          "python -m scripts.e2e_lossy --losses 0 0.05 0.10 --size 524288",
          size=11.5, color=RGBColor(0xC9, 0xD6, 0xE4), spacing=1.5, font="Consolas")
 
-    text(slide, 0.75, 5.3, 11.85, 1.2,
+    text(slide, 0.75, 5.15, 11.85, 1.3,
          "可靠性不是 UDP 的属性，而是我们在它之上做的工程：\n"
          "序号、确认、重传、窗口、拥塞控制——每一条都要有数据和抓包能指认。",
          size=17, color=INK, spacing=1.5)
-    footer(slide, 15)
-    notes(slide, "结尾落在'工程'两个字上：我们不是发现 UDP 可靠，而是把不可靠变成可用，并且诚实报告它哪里还不够。")
+    footer(slide, 16)
+    notes(slide, "结尾落在“工程”两个字上：我们不是发现 UDP 可靠，而是把不可靠变成可用，并且诚实报告它哪里还不够。")
 
 
 def main() -> int:
     prs = Presentation()
     prs.slide_width = Inches(W)
     prs.slide_height = Inches(H)
-    for fn in (s01_cover, s02_overview, s03_position, s04_requirements, s05_architecture,
-               s06_packet, s07_mechanisms, s08_cwnd, s09_exp_a, s10_app, s11_exp_d,
-               s12_tcp, s13_pcap, s14_pitfalls, s15_close):
+    for fn in (s01_cover, s02_background, s03_problem, s04_goal, s05_design,
+               s06_packet, s07_window, s08_rto, s09_fast, s10_app,
+               s11_pitfalls, s12_attribution, s13_innovation, s14_results,
+               s15_limits, s16_close):
         fn(prs)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     prs.save(OUT)
