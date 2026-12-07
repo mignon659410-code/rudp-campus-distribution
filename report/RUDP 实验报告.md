@@ -6,7 +6,7 @@
 | 组号与指导教师 | 待补 |
 | 成员姓名、学号 | 待补 |
 | 完成日期 | 2026-12-07 |
-| 代码版本 | [rudp-campus-distribution · eea4a58](https://github.com/mignon659410-code/rudp-campus-distribution/tree/eea4a58ccc6cc9ca850b61a97fa330641e8ae294) |
+| 代码版本 | [rudp-campus-distribution · 3ef2680](https://github.com/mignon659410-code/rudp-campus-distribution/tree/3ef2680820010b886fb9d78b9b46f384293d47d1) |
 
 ## 1. 选题背景
 
