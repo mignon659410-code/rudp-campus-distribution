@@ -3,8 +3,7 @@
 | 项目 | 内容 |
 |---|---|
 | 课程 | 计算机网络实验 |
-| 组号与指导教师 | 待补 |
-| 成员姓名、学号 | 刘子杨（组长）、纪景瑞、黎博文（学号待补） |
+| 成员 | 刘子杨（组长）、纪景瑞、黎博文 |
 | 完成日期 | 2026-12-07 |
 | 代码版本 | [rudp-campus-distribution · 3ef2680](https://github.com/mignon659410-code/rudp-campus-distribution/tree/3ef2680820010b886fb9d78b9b46f384293d47d1) |
 
@@ -150,7 +149,7 @@ C 的本机回环耗时比为 43.6×。这个结果反映当前用户态 Python 
 
 ## 8. 实际分工
 
-| 姓名 / 学号 | 负责模块 | 具体产出 |
+| 姓名 | 负责模块 | 具体产出 |
 |---|---|---|
 | 刘子杨（组长） | 传输层 | `rudp/packet.py`、`sender.py`、`receiver.py`；序号/确认/SACK/窗口/重传与对应单测 |
 | 纪景瑞 | 拥塞与仿真 | `rudp/congestion.py`、`link.py`、`apps/bench.py`；cwnd 曲线与实验 A/B/C 数据 |

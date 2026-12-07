@@ -123,10 +123,11 @@ rudp-campus-distribution/
 │   ├── e2e_lossy.py       #   弱网端到端验证（输出 Markdown 表）
 │   ├── run_checks.py      #   一键自检，CI 也用它
 │   ├── make_figures.py    #   用 Pillow 手绘报告图表
+│   ├── make_slides.py     #   生成答辩 PPT（Pillow + python-pptx）
 │   └── make_demo_file.py  #   造随机大文件
 ├── tests/                 # 74 个用例，覆盖编解码/窗口/拥塞/仿真/端到端
 ├── docs/                  # 00–09 实验全过程文档（见下）
-├── report/                # 提交版报告、图表与原始证据（pcapng/日志/抓包脚本）
+├── report/                # 提交版报告、汇报 PPT、图表与原始证据（pcapng/日志/抓包脚本）
 ├── results/               # 基准数据（JSON + Markdown）
 ├── ci/                    # 待启用的工作流（启用方法见 ci/README.md）
 └── PROTOCOL.md            # 协议规范（权威说明）
@@ -150,6 +151,7 @@ rudp-campus-distribution/
 | [docs/08-答辩要点与分工.md](docs/08-答辩要点与分工.md) | 可能被问到的 20 个问题与答法 |
 | [docs/09-交接说明.md](docs/09-交接说明.md) | 换人接手时先读：现状、复现命令、未完成项、踩过的坑 |
 | [report/RUDP 实验报告.md](<report/RUDP 实验报告.md>) | 提交版报告：8 章 + 附录复现命令 |
+| [report/汇报演示.pptx](report/汇报演示.pptx) | 15 页答辩用 PPT（每页带演讲备注） |
 | [report/evidence/README.md](report/evidence/README.md) | 4 个 pcapng 的抓法、帧号与结论 |
 | [report/实验报告模板.md](report/实验报告模板.md) | 空模板，换题目时复制它重写 |
 
