@@ -35,11 +35,12 @@ BENCH = ROOT / "results" / "benchmark.json"
 DEFAULT_OUT = ROOT / "report" / "images"
 
 # 真实 socket + 丢包代理的端到端结果，来源：scripts/e2e_lossy.py 在
-# 2026-11-19 的运行（512 KB，delay 20 ms，seed 7），与 docs/07 表 2 同源。
+# 2026-12-07 的运行（512 KB，单向时延 0 ms，seed 7），与报告 5.5 节、
+# report/evidence/D-e2e-lossy.log 同源。
 E2E = [
     (0.0, 0.250, 16.78),
-    (0.05, 7.329, 0.57),
-    (0.10, 106.093, 0.04),
+    (0.05, 19.875, 0.21),
+    (0.10, 149.328, 0.03),
 ]
 
 # ---------------------------------------------------------------- 配色与字体
@@ -374,7 +375,7 @@ def fig_e2e(path: Path) -> None:
         1280,
         620,
         "真实 socket + 丢包代理：512 KB 文件端到端耗时（对数刻度）",
-        "数据来源 scripts/e2e_lossy.py（2026-11-19，delay 20 ms，seed 7）；三次传输 SHA-256 全部一致",
+        "数据来源 scripts/e2e_lossy.py（2026-12-07，单向时延 0 ms，seed 7）；三次传输 SHA-256 全部一致",
     )
     x0, x1 = 200, 1080
     y0, y1 = 180, 540
@@ -404,7 +405,7 @@ def fig_e2e(path: Path) -> None:
         )
     d.text(
         (200, 585),
-        "10% 丢包时约 44 次丢包 × 1–2 s 的 RTO 等待 ≈ 88 s，是耗时主体（见 docs/07 §4）",
+        "10% 丢包时约 44 次丢失的 RTO 等待主导了耗时，抖动来自线程调度与轮询颗粒度（见 docs/07 §6）",
         font=font(16),
         fill=SUB,
     )

@@ -21,6 +21,8 @@ htmlcov/
 shared/*
 !shared/.gitkeep
 *.log
+# 但报告证据里的日志是要提交的
+!report/evidence/*.log
 
 # 编辑器
 .vscode/

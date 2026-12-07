@@ -2925,10 +2925,10 @@
   ],
   "c": {
     "payload": 1048576,
-    "tcp_seconds": 0.0004,
-    "rudp_seconds": 0.0299,
-    "tcp_mbps": 20321.24,
-    "rudp_mbps": 280.71,
-    "rudp_overhead": 72.39
+    "tcp_seconds": 0.0009,
+    "rudp_seconds": 0.0397,
+    "tcp_mbps": 9216.23,
+    "rudp_mbps": 211.37,
+    "rudp_overhead": 43.6
   }
 }

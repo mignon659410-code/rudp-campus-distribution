@@ -46,9 +46,8 @@ python -m scripts.e2e_lossy --losses 0 0.05 0.10 --size 524288
 
 # 4) 手工玩一把分发
 python -m scripts.make_demo_file --size 8388608 --name big.bin --dir shared
-python -m apps.server --shared shared --port 9000      # 终端 A
-python -m apps.client --host 127.0.0.1 --port 9000 --list
-python -m apps.client --host 127.0.0.1 --port 9000 --get big.bin --out downloads
+python -m apps.server --shared shared --port 9000              # 终端 A
+python -m apps.client --port 9000 --name big.bin --dest downloads   # 终端 B
 
 # 5) 重绘报告图表（Pillow 手绘，不需要 matplotlib）
 python -m scripts.make_figures
@@ -84,20 +83,20 @@ python -m scripts.make_figures
 
 | 实现 | 耗时 | 吞吐 | 相对耗时 |
 | --- | --- | --- | --- |
-| TCP（内核） | 0.4 ms | 20,321 Mbps | 1× |
-| 本项目 RUDP | 29.9 ms | 280.7 Mbps | **72.4×** |
+| TCP（内核） | 0.9 ms | 9,216 Mbps | 1× |
+| 本项目 RUDP | 39.7 ms | 211.4 Mbps | **43.6×** |
 
 差距来自用户态与逐包系统调用，不是协议设计 —— 见 `docs/07` 的归因分解。
 
-**实验 D：弱网端到端**（`scripts/e2e_lossy.py`，512 KB，全部 SHA-256 校验通过）
+**实验 D：弱网端到端**（`scripts/e2e_lossy.py`，512 KB，单向时延 0 ms，全部 SHA-256 校验通过）
 
 | 丢包率 | 耗时 | 吞吐 | 结果 |
 | --- | --- | --- | --- |
 | 0% | 0.250 s | 16.78 Mbps | 通过 |
-| 5% | 7.329 s | 0.57 Mbps | 通过 |
-| 10% | 106.093 s | 0.04 Mbps | 通过 |
+| 5% | 19.875 s | 0.21 Mbps | 通过 |
+| 10% | 149.328 s | 0.03 Mbps | 通过 |
 
-三条链路全部 SHA-256 校验通过。10% 下的慢由 RTO 等待主导（约 44 次丢失 × 1–2 s），
+三条链路全部 SHA-256 校验通过。10% 下的慢由 RTO 等待主导（约 44 次丢失），
 不是窗口或协议缺陷 —— 归因见 `docs/07-弱网测试与性能分析.md`。
 
 ---
@@ -126,8 +125,8 @@ rudp-campus-distribution/
 │   ├── make_figures.py    #   用 Pillow 手绘报告图表
 │   └── make_demo_file.py  #   造随机大文件
 ├── tests/                 # 74 个用例，覆盖编解码/窗口/拥塞/仿真/端到端
-├── docs/                  # 00–08 实验全过程文档（见下）
-├── report/                # 实验报告模板、图片与证据目录
+├── docs/                  # 00–09 实验全过程文档（见下）
+├── report/                # 提交版报告、图表与原始证据（pcapng/日志/抓包脚本）
 ├── results/               # 基准数据（JSON + Markdown）
 ├── ci/                    # 待启用的工作流（启用方法见 ci/README.md）
 └── PROTOCOL.md            # 协议规范（权威说明）
@@ -150,7 +149,9 @@ rudp-campus-distribution/
 | [docs/07-弱网测试与性能分析.md](docs/07-弱网测试与性能分析.md) | 吞吐修复全过程与归因 |
 | [docs/08-答辩要点与分工.md](docs/08-答辩要点与分工.md) | 可能被问到的 20 个问题与答法 |
 | [docs/09-交接说明.md](docs/09-交接说明.md) | 换人接手时先读：现状、复现命令、未完成项、踩过的坑 |
-| [report/实验报告模板.md](report/实验报告模板.md) | 交作业用的报告骨架 |
+| [report/RUDP 实验报告.md](<report/RUDP 实验报告.md>) | 提交版报告：8 章 + 附录复现命令 |
+| [report/evidence/README.md](report/evidence/README.md) | 4 个 pcapng 的抓法、帧号与结论 |
+| [report/实验报告模板.md](report/实验报告模板.md) | 空模板，换题目时复制它重写 |
 
 ---
 

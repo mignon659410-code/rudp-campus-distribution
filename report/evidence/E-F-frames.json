@@ -1,0 +1,68 @@
+[
+  {
+    "asset": "03-1-header-hex-frames.png",
+    "filename": "E-handshake.pcapng",
+    "title": "握手",
+    "frames": [
+      1,
+      2,
+      3
+    ],
+    "selected": 2,
+    "notes": "第 1、2、3 帧依次为 SYN、SYNACK、ACK。"
+  },
+  {
+    "asset": "05-E-fast-retransmit-frames.png",
+    "filename": "E-fast-retransmit.pcapng",
+    "title": "快速重传",
+    "frames": [
+      26,
+      41,
+      42,
+      45,
+      46
+    ],
+    "selected": 46,
+    "notes": "第 26 帧为原始 DATA Seq=12，第 [41, 42, 45] 帧均停在 ACK=12。第 46 帧重发同一序号。"
+  },
+  {
+    "asset": "05-E-sack-frames.png",
+    "filename": "E-fast-retransmit.pcapng",
+    "title": "选择性确认",
+    "frames": [
+      41,
+      42,
+      45
+    ],
+    "selected": 45,
+    "notes": "第 45 帧在 ACK=12 的同时报告 SACK [13,16)，表示已收到 13、14、15。"
+  },
+  {
+    "asset": "05-E-timeout-frames.png",
+    "filename": "E-timeout.pcapng",
+    "title": "超时重传",
+    "frames": [
+      6,
+      7
+    ],
+    "selected": 7,
+    "notes": "第 6 和 7 帧为同一 Seq=0，间隔约 62.0 ms。发送端日志确认触发时 RTO 为 50 ms。"
+  },
+  {
+    "asset": "05-F-resume-frames.png",
+    "filename": "F-resume.pcapng",
+    "title": "续传请求",
+    "frames": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "selected": 4,
+    "notes": "第 4 帧的实际负载包含 RESUME big.bin 8388608。"
+  }
+]

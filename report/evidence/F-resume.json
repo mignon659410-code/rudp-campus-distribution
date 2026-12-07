@@ -1,0 +1,29 @@
+{
+  "server_port": 9003,
+  "source_bytes": 104857600,
+  "resumed_from": 8388608,
+  "bytes_after_resume": 96468992,
+  "sha256_source": "0bd72ef6e84eb80269755781ab2a979627adfdc958936efe047166bb4cefd33a",
+  "sha256_download": "0bd72ef6e84eb80269755781ab2a979627adfdc958936efe047166bb4cefd33a",
+  "before_resume": [
+    {
+      "file": "big.bin.part",
+      "bytes": 8388608
+    },
+    {
+      "file": "big.bin.part.json",
+      "bytes": 116
+    }
+  ],
+  "after_resume": [
+    {
+      "file": "big.bin",
+      "bytes": 104857600
+    }
+  ],
+  "server_resume_line": "[('127.0.0.1', 49680)] RESUME big.bin 8388608",
+  "server_sent_line": "[('127.0.0.1', 49680)] 发送 big.bin: 96468992 字节（共 104857600），2.0 MB/s",
+  "client_complete_line": "完成：big.bin 100.0 MB，用时 45.531s，速率 2.0 MB/s，续传起点 8388608 字节",
+  "capture": "F-resume.pcapng",
+  "capture_frame": 4
+}

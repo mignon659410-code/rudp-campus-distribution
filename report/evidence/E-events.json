@@ -1,0 +1,61 @@
+[
+  {
+    "case": "handshake",
+    "server_port": 9000,
+    "relay_port": null,
+    "pcap": "E-handshake.pcapng",
+    "source": "Windows IPv4 raw socket",
+    "size": 131072,
+    "sha256": "1729f8641adf1553c8cb9801af47311883e2614c2fc5aab2566f96836c32b88d",
+    "events": [],
+    "captured_frames": 229
+  },
+  {
+    "case": "fast-retransmit",
+    "server_port": 9001,
+    "relay_port": 49668,
+    "pcap": "E-fast-retransmit.pcapng",
+    "source": "Windows IPv4 raw socket",
+    "size": 131072,
+    "sha256": "1729f8641adf1553c8cb9801af47311883e2614c2fc5aab2566f96836c32b88d",
+    "events": [
+      {
+        "event": "drop_original",
+        "seq": 12
+      },
+      {
+        "event": "fast_retransmit",
+        "seq": 12,
+        "ack": 12,
+        "sack": [
+          [
+            13,
+            16
+          ]
+        ]
+      }
+    ],
+    "captured_frames": 230
+  },
+  {
+    "case": "timeout",
+    "server_port": 9002,
+    "relay_port": 49672,
+    "pcap": "E-timeout.pcapng",
+    "source": "Windows IPv4 raw socket",
+    "size": 131072,
+    "sha256": "1729f8641adf1553c8cb9801af47311883e2614c2fc5aab2566f96836c32b88d",
+    "events": [
+      {
+        "event": "drop_original",
+        "seq": 0
+      },
+      {
+        "event": "timeout_retransmit",
+        "seq": 0,
+        "rto_s": 0.05
+      }
+    ],
+    "captured_frames": 230
+  }
+]
