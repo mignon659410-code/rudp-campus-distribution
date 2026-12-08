@@ -121,6 +121,7 @@ class SessionServer(threading.Thread):
         rto_min: float = 0.05,
         window: int = 64,
         mode: str = "selective",
+        idle_timeout: float = 5.0,
     ) -> None:
         super().__init__(daemon=True)
         self.shared = Path(shared)
@@ -135,6 +136,7 @@ class SessionServer(threading.Thread):
         self.rto_min = rto_min
         self.window = window
         self.mode = mode
+        self.idle_timeout = idle_timeout
 
     def run(self) -> None:  # pragma: no cover - 线程体
         while not self._stop_event.is_set():
@@ -145,6 +147,7 @@ class SessionServer(threading.Thread):
                 rto_min=self.rto_min,
                 window=self.window,
                 mode=self.mode,
+                idle_timeout=self.idle_timeout,
             )
             try:
                 if not conn.accept(timeout=0.5):
@@ -180,7 +183,9 @@ def serve(shared: Path, host: str = "0.0.0.0", port: int = DEFAULT_PORT) -> None
 
     try:
         while True:
-            conn = RudpConnection(sock, peer=None, is_client=False)
+            conn = RudpConnection(
+                sock, peer=None, is_client=False, idle_timeout=5.0
+            )
             if not conn.accept(timeout=1.0):
                 continue
             try:

@@ -40,6 +40,7 @@ class RudpConnection:
         rto_init: float = 0.30,
         rto_min: float = 0.05,
         congestion=None,
+        idle_timeout: float = 0.0,
     ) -> None:
         self.sock = sock
         self.peer = peer
@@ -57,6 +58,10 @@ class RudpConnection:
         self.last_ctrl: Optional[Packet] = None
         self.bytes_received = 0
         self._synack_at: Optional[float] = None
+        # 对端静默超过这么多秒即判定失联（0 表示不检测）。
+        # 用途：客户端被强杀时，服务端不会一直重传等满 12 次超时。
+        self.idle_timeout = float(idle_timeout)
+        self._last_rx = self._now()
 
     # ---------- 底层收发 ----------
 
@@ -73,8 +78,16 @@ class RudpConnection:
             return
         self.sock.sendto(pkt.encode(), self.peer)
 
+    def _check_idle(self) -> None:
+        """对端长时间没有任何报文就抛 ConnectionError。"""
+        if self.idle_timeout > 0 and (self._now() - self._last_rx) > self.idle_timeout:
+            raise ConnectionError(
+                f"对端 {self.peer} 静默超过 {self.idle_timeout:.1f} 秒，判定失联"
+            )
+
     def feed(self, raw: bytes, addr=None) -> list[Packet]:
         """处理一个收到的原始报文，返回需要立即回送的报文。"""
+        self._last_rx = self._now()
         try:
             pkt = Packet.decode(raw)
         except ValueError:
@@ -187,6 +200,7 @@ class RudpConnection:
         while not self.tx.is_done:
             if self._now() > end:
                 raise TimeoutError(f"发送超时，仍有 {self.tx.pending_bytes} 字节未发出")
+            self._check_idle()
             self._pump(0.02)
 
     def recv_exact(self, n: int, deadline: float = 300.0) -> bytes:
@@ -194,6 +208,7 @@ class RudpConnection:
         while len(self.inbuf) < n:
             if self._now() > end:
                 raise TimeoutError(f"接收超时，期望 {n} 字节，已收 {len(self.inbuf)}")
+            self._check_idle()
             self._pump(0.02)
         out = bytes(self.inbuf[:n])
         del self.inbuf[:n]
