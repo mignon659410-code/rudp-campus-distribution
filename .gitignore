@@ -20,12 +20,14 @@ htmlcov/
 # 运行时产物
 shared/*
 !shared/.gitkeep
+downloads/
 *.log
 # 但报告证据里的日志是要提交的
 !report/evidence/*.log
 
 # 编辑器
 .vscode/
+.vs/
 .idea/
 .DS_Store
 Thumbs.db
